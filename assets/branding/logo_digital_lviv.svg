@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#182238" stroke="#E6AF2E" stroke-width="10"/>
+  <polygon points="128,44 100,92 156,92" fill="#E6AF2E"/>
+  <rect x="104" y="92" width="48" height="92" fill="#FFFFFF"/>
+  <circle cx="128" cy="122" r="14" fill="#182238" stroke="#E6AF2E" stroke-width="4"/>
+  <rect x="64" y="184" width="128" height="16" rx="4" fill="#E6AF2E"/>
+  <text x="128" y="230" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF" text-anchor="middle">DIGITAL LVIV</text>
+</svg>

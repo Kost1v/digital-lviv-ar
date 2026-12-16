@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Цифровий Львів · AR (Львівська ратуша)</title>
+<meta name="description" content="Інтерактивний WebAR-плакат «Цифровий Львів»: наведіть камеру на плакат — і над ним виросте 3D-модель Львівської ратуші та площі Ринок із аудіогідом.">
+<meta name="theme-color" content="#0c1322">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Цифровий Львів · AR">
+<meta property="og:description" content="3D-реконструкція Львівської ратуші (1835) у доповненій реальності.">
+<meta property="og:image" content="assets/markers/poster_ar_marker_v2.jpg">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/camera.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/introVideo.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/gestures.js">
+<link rel="modulepreload" href="js/snapshot.js">
+<link rel="modulepreload" href="vendor/three/three.module.min.js">
+<link rel="preload" href="assets/models/ratusha_lviv_opt.glb" as="fetch" crossorigin>
+</head>
+<body data-screen="start">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-route" viewBox="0 0 24 24"><path d="M4 20h16M7 20v-7l5-9 5 9v7"/><circle cx="12" cy="11" r="1.8"/><path d="M12 2v2"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+  <symbol id="i-sunset" viewBox="0 0 24 24"><path d="M6 17a6 6 0 0 1 12 0M2.5 17h19M5 21h14M12 4v4M4.5 9.5l2 2M19.5 9.5l-2 2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+  <symbol id="i-spin" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v18M8.5 19.5L12 21l1.5-3.4"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7,5 19,12 7,19" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M9 9.2a3 3 0 1 1 4.4 2.7c-.9.5-1.4 1.1-1.4 2.1v.5M12 18.4v.1"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+</svg>
+
+<!-- шари сцени -->
+<video id="cam" playsinline muted autoplay disablepictureinpicture></video>
+<canvas id="backdrop" aria-hidden="true"></canvas>
+<div id="tint"></div>
+<canvas id="gl"></canvas>
+<div id="vignette"></div>
+<div id="touch"></div>
+<div id="hotspots"></div>
+<div id="flash"></div>
+
+<!-- стартовий екран (Лаб. 2, 4) -->
+<main id="start">
+  <div class="start-art" aria-hidden="true"></div>
+  <div class="start-head">
+    <img class="logo" src="assets/branding/logo_digital_lviv.svg" alt="Логотип Цифровий Львів">
+    <h1>Цифровий <span>Львів</span></h1>
+    <i class="rule"></i>
+    <p>Архітектура у доповненій реальності · Львівська ратуша</p>
+    <ul class="facts"><li><b>1835</b> рік</li><li><b>65</b> м вежа</li><li><b>408</b> сходинок</li></ul>
+  </div>
+  <div class="start-actions">
+    <p id="startError" role="alert" hidden></p>
+    <button class="btn primary" id="btnStart"><svg class="ic"><use href="#i-camera"/></svg><span>Увімкнути камеру</span></button>
+    <button class="btn ghost" id="btnDemo"><svg class="ic"><use href="#i-cube"/></svg><span>Переглянути без камери</span></button>
+    <div id="load" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    <p class="hint"><span id="loadTxt">Готуємо 3D-модель ратуші…</span> · <a href="marker.html">AR-плакат для наведення</a></p>
+  </div>
+</main>
+
+<!-- пошук Image Target (Лаб. 4: ar_scan_pulse + ar_scan_badge_opt.webp) -->
+<div id="scan">
+  <div id="frame">
+    <img class="thumb" src="assets/markers/marker-thumb.webp" alt="">
+    <img class="scan-badge" src="assets/ui/ar_scan_badge_opt.webp" alt="">
+    <i></i><i></i><i></i><i></i><b></b>
+  </div>
+  <p id="scanTxt">Наведіть камеру на AR-плакат</p>
+  <p id="scanTip">Тримайте телефон за 30–50 см, без відблисків на зображенні</p>
+</div>
+
+<header id="topbar">
+  <button class="round" id="btnHelp" aria-label="Допомога"><svg class="ic"><use href="#i-help"/></svg></button>
+  <div id="status" role="status"><span class="dot"></span><span id="statusTxt">Запуск камери…</span></div>
+  <button class="round" id="btnSound" aria-label="Атмосферний звук" aria-pressed="false"><svg class="ic"><use id="soundIcon" href="#i-mute"/></svg></button>
+</header>
+
+<!-- Інформаційна картка об'єкта (Лаб. 2, 4: ui_card_enter) -->
+<div id="info" class="off">
+  <b>Львівська ратуша (1835)</b><small>Стиль: класицизм · Площа Ринок</small>
+  <div><span><strong>65</strong> м</span><span><strong>408</strong> сх.</span><span><strong>5</strong> точок</span></div>
+</div>
+
+<!-- Прогрес підйому / екскурсії -->
+<div id="hike" class="off">
+  <div><span>Підйом на вежу</span><b id="hikeKm">0 з 408 сх.</b></div>
+  <i><i id="hikeFill"></i></i>
+</div>
+
+<!-- Інтерактивна панель аудіогіда із субтитрами (Лаб. 3, 4) -->
+<div id="audioguide" class="off" aria-live="polite">
+  <div class="ag-top">
+    <button id="agToggle" class="ag-play" aria-label="Відтворити або призупинити аудіогід">
+      <svg class="ic"><use id="agIcon" href="#i-play"/></svg>
+    </button>
+    <div class="ag-meta">
+      <b>Аудіогід · Львівська ратуша</b>
+      <span id="agTime">00:00 / 00:25</span>
+    </div>
+    <button id="agClose" class="ag-close" aria-label="Закрити аудіогід"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="ag-bar"><i id="agFill"></i></div>
+  <p id="agSub">Натисніть «Відтворити», щоб прослухати голосову екскурсію про історію Львівської ратуші.</p>
+</div>
+
+<div id="coach" class="off"></div>
+<div id="toast" class="off" role="status"></div>
+
+<!-- Бокова панель швидких дій -->
+<aside id="rail">
+  <button class="side" id="btnGuide" aria-pressed="false"><svg class="ic"><use href="#i-guide"/></svg><span>Аудіогід</span></button>
+  <button class="side" id="btnIntro"><svg class="ic"><use href="#i-video"/></svg><span>Відео</span></button>
+  <button class="side" id="btnShot"><svg class="ic"><use href="#i-camera"/></svg><span>Знімок</span></button>
+  <button class="side on" id="btnAuto" aria-pressed="true"><svg class="ic"><use href="#i-spin"/></svg><span>Оберт</span></button>
+  <button class="side" id="btnMode"><svg class="ic"><use id="modeIcon" href="#i-move"/></svg><span id="modeTxt">Рух</span></button>
+  <button class="side" id="btnReset"><svg class="ic"><use href="#i-reset"/></svg><span>Скинути</span></button>
+</aside>
+
+<!-- Головна нижня панель -->
+<nav id="dock">
+  <button class="act primary needs-target" id="btnHike" aria-pressed="false"><svg class="ic"><use href="#i-route"/></svg><span id="hikeTxt">Екскурсія</span></button>
+  <button class="act" id="btnInspect" aria-pressed="false"><svg class="ic"><use id="inspIcon" href="#i-cube"/></svg><span id="inspTxt">Огляд 360°</span></button>
+  <button class="act" id="btnTour" aria-pressed="false"><svg class="ic"><use href="#i-compass"/></svg><span id="tourTxt">Тур</span></button>
+  <button class="act" id="btnAtm" aria-expanded="false" aria-controls="atm"><svg class="ic"><use id="atmIcon" href="#i-sun"/></svg><span id="atmTxt">День</span></button>
+</nav>
+
+<!-- Вибір атмосфери (День / Захід / Ніч із підсвіткою вікон / Сніг на дахах) -->
+<div id="atm" class="off" role="radiogroup" aria-label="Атмосфера">
+  <button role="radio" data-atm="0" aria-checked="true"><i class="sw day"><svg class="ic"><use href="#i-sun"/></svg></i>День</button>
+  <button role="radio" data-atm="1" aria-checked="false"><i class="sw dusk"><svg class="ic"><use href="#i-sunset"/></svg></i>Захід</button>
+  <button role="radio" data-atm="2" aria-checked="false"><i class="sw night"><svg class="ic"><use href="#i-moon"/></svg></i>Ніч</button>
+  <button role="radio" data-atm="3" aria-checked="false"><i class="sw snow"><svg class="ic"><use href="#i-snow"/></svg></i>Сніг</button>
+</div>
+
+<!-- Картка точки інтересу (Тур / Огляд 360°) -->
+<article id="card" class="off" aria-live="polite">
+  <div class="card-progress"><i id="cardProgress"></i></div>
+  <header><span id="cardNum">1</span><h2 id="cardTitle"></h2><button id="cardClose" aria-label="Закрити"><svg class="ic"><use href="#i-close"/></svg></button></header>
+  <p id="cardText"></p>
+  <footer>
+    <button id="cardPrev" aria-label="Попередня точка"><svg class="ic"><use href="#i-left"/></svg></button>
+    <div id="cardDots"></div>
+    <button id="cardNext" aria-label="Наступна точка"><svg class="ic"><use href="#i-right"/></svg></button>
+  </footer>
+</article>
+
+<!-- Довідка -->
+<dialog id="help">
+  <h2>Як користуватися</h2>
+  <ul>
+    <li><b>Наведіть камеру</b> на AR-плакат «Цифровий Львів» — над ним з’явиться 3D-модель Львівської ратуші та площі Ринок.</li>
+    <li><b>Аудіогід та Відео</b> — слухайте 25-секундну екскурсію із субтитрами або дивіться 12-секундне відео-інтро (Лаб. 3).</li>
+    <li><b>Один палець</b> — переміщення (або обертання, якщо обрано «Поворот»). <b>Два пальці</b> — масштаб і поворот.</li>
+    <li><b>Подвійний дотик</b> — скинути положення.</li>
+    <li><b>Огляд 360° і Тур</b> — досліджуйте 5 архітектурних точок та змінюйте атмосферу («Ніч» вмикає підсвітку вікон і ліхтарів!).</li>
+  </ul>
+  <form method="dialog"><button class="btn primary">Зрозуміло</button></form>
+</dialog>
+
+<!-- Вступне відео-інтро 12 с із субтитрами (Лаб. 3) -->
+<dialog id="videoDlg">
+  <header class="dlg-head">
+    <h2>Відео-інтро · Львівська ратуша</h2>
+    <button id="videoClose" class="ag-close" aria-label="Закрити відео"><svg class="ic"><use href="#i-close"/></svg></button>
+  </header>
+  <canvas id="introCanvas" width="960" height="540"></canvas>
+  <div class="vid-ctrl">
+    <button class="btn primary" id="videoPlayBtn">Відтворити знову</button>
+    <span id="videoTime">00:00 / 00:12</span>
+  </div>
+</dialog>
+
+<!-- Знімок -->
+<dialog id="shot">
+  <img id="shotImg" alt="Ваш AR-знімок">
+  <div class="row">
+    <button class="btn primary" id="shotShare">Поділитися</button>
+    <a class="btn ghost" id="shotSave" download="digital-lviv-ar.png">Зберегти</a>
+  </div>
+  <form method="dialog"><button class="btn text">Закрити</button></form>
+</dialog>
+
+<pre id="debug" hidden></pre>
+<noscript><p class="noscript">Для доповненої реальності потрібно увімкнути JavaScript.</p></noscript>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

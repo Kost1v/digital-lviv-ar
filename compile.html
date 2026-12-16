@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Компілятор Image Target (targets.mind) · Цифровий Львів</title>
+<link rel="icon" href="assets/icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at 30% 20%,#1b2c4e,#090f1d 75%);color:#f6f5f0;font-family:Inter,"Segoe UI",system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+  main{width:min(560px,100%);background:rgba(24,34,56,.92);border:1px solid rgba(230,175,46,.35);border-radius:24px;padding:28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+  h1{margin:0 0 8px;color:#e6af2e;font-size:24px}
+  p{margin:0 0 18px;color:#cbd6e8;font-size:15px;line-height:1.5}
+  img.preview{height:240px;border-radius:10px;border:1px solid rgba(230,175,46,.4);margin-bottom:16px}
+  .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:14px 0}
+  .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#2e86de,#e6af2e);transition:width .2s}
+  #status{font-weight:700;margin-bottom:18px;min-height:1.4em;color:#f5c95c}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;font:700 15px inherit;border:1.5px solid rgba(230,175,46,.45);color:#f6f5f0;background:none;cursor:pointer;text-decoration:none}
+  .btn.primary{background:linear-gradient(180deg,#f5c95c,#e6af2e);border-color:#e6af2e;color:#141b2d}
+  .btn:disabled{opacity:.5;cursor:wait}
+  code{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px;color:#f5c95c}
+</style>
+</head>
+<body>
+<main>
+  <h1>MindAR Image Target Compiler</h1>
+  <p>Компіляція плаката <code>poster_ar_marker_v2.jpg</code> у бінарний файл <code>targets.mind</code> (Лабораторна робота № 6). Після завантаження покладіть файл у <code>assets/markers/targets.mind</code> — тоді AR запускатиметься миттєво на GitHub Pages.</p>
+  <img class="preview" id="srcImg" src="assets/markers/poster_ar_marker_v2.jpg" alt="AR плакат">
+  <div class="bar"><i id="fill"></i></div>
+  <div id="status">Готово до компіляції</div>
+  <div class="row">
+    <button class="btn primary" id="btnCompile">Скомпілювати targets.mind</button>
+    <a class="btn" id="btnDownload" download="targets.mind" hidden>Завантажити targets.mind</a>
+    <a class="btn" href="marker.html">← До плаката</a>
+  </div>
+</main>
+<script type="module">
+  import { Compiler } from './vendor/mindar/mindar-image.prod.js';
+  const btn = document.getElementById('btnCompile');
+  const dl = document.getElementById('btnDownload');
+  const fill = document.getElementById('fill');
+  const status = document.getElementById('status');
+  const img = document.getElementById('srcImg');
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    dl.hidden = true;
+    status.textContent = 'Аналіз ключових точок… 0%';
+    fill.style.width = '2%';
+    try {
+      if (!img.complete) await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+      const compiler = new Compiler();
+      await compiler.compileImageTargets([img], p => {
+        const pct = Math.min(100, Math.round(p));
+        fill.style.width = pct + '%';
+        status.textContent = `Компіляція Image Target… ${pct}%`;
+      });
+      const buf = await compiler.exportData();
+      const blob = new Blob([buf], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      dl.href = url;
+      dl.hidden = false;
+      const kb = (blob.size / 1024).toFixed(1);
+      status.textContent = `Успішно скомпільовано! Розмір targets.mind: ${kb} КБ`;
+      // Автоматично зберегти також в IndexedDB для миттєвого запуску на цьому пристрої
+      try {
+        const req = indexedDB.open('digital-lviv-mind', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('targets');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('targets', 'readwrite');
+          tx.objectStore('targets').put(buf, 'poster_ar_marker_v2');
+        };
+      } catch (_) {}
+    } catch (e) {
+      console.error(e);
+      status.textContent = 'Помилка компіляції: ' + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

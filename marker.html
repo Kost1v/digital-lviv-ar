@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1322">
+<title>Цифровий Львів · AR-плакат (Image Target)</title>
+<link rel="icon" href="assets/icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at 70% 20%,#1b2c4e,#090f1d 72%);color:#f6f5f0;font-family:Inter,"Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:5vw;padding:24px}
+  figure{margin:0;line-height:0;cursor:zoom-in}
+  figure img{height:min(92vh,1100px);max-width:58vw;width:auto;object-fit:contain;border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,.65);border:1px solid rgba(230,175,46,.32)}
+  aside{width:min(380px,35vw);text-align:center}
+  .brand{width:54px;height:54px;margin-bottom:10px}
+  h1{font-size:clamp(20px,2.1vw,29px);margin:0 0 14px;color:#e6af2e}
+  #qr{display:inline-block;background:#fff;padding:16px;border-radius:18px;line-height:0;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  #qr svg{width:min(24vw,250px);height:auto}
+  ol{text-align:left;line-height:1.6;padding-left:1.3em;color:#cfd9ea;font-size:15px;margin:16px 0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;margin:5px;border-radius:16px;font:700 15px inherit;text-decoration:none;border:1.5px solid rgba(230,175,46,.42);color:#f6f5f0;background:rgba(24,34,56,.6);cursor:pointer;transition:transform .12s,background .2s}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(180deg,#f5c95c,#e6af2e);border-color:#e6af2e;color:#141b2d}
+  .sublink{display:inline-block;margin-top:10px;color:#8fa6c9;font-size:13px;text-decoration:none}
+  .sublink:hover{color:#e6af2e;text-decoration:underline}
+  small{display:block;margin-top:12px;opacity:.58;word-break:break-all;font-size:12px}
+  @media (max-aspect-ratio:1/1){
+    body{flex-direction:column}
+    figure img{height:auto;max-width:100%;width:100%}
+    aside{width:100%}
+    .desktop{display:none}
+  }
+  @media print{body{background:none;display:block;padding:0}aside{display:none}figure img{height:100vh;max-width:100%;box-shadow:none;border-radius:0;border:0}}
+</style>
+</head>
+<body>
+<figure id="photo" title="Натисніть для повноекранного перегляду"><img src="assets/markers/poster_ar_marker_v2.jpg" alt="AR-плакат «Цифровий Львів» — Image Target для Львівської ратуші"></figure>
+<aside>
+  <img class="brand" src="assets/branding/logo_digital_lviv.svg" alt="Логотип Цифровий Львів">
+  <h1>AR «Цифровий Львів»</h1>
+  <div class="desktop">
+    <div id="qr" aria-label="QR-код на WebAR-застосунок"></div>
+    <ol>
+      <li>Відскануйте QR-код камерою телефона й відкрийте посилання.</li>
+      <li>Натисніть «Увімкнути камеру» та дозвольте доступ.</li>
+      <li>Наведіть телефон на плакат зліва з відстані 30–50 см.</li>
+    </ol>
+  </div>
+  <p>
+    <a class="btn primary" href="./">Відкрити AR</a>
+    <a class="btn" href="assets/markers/poster_ar_marker_print.png" download="digital-lviv-ar-poster.png">Завантажити для друку</a>
+  </p>
+  <a class="sublink" href="compile.html">Згенерувати файл targets.mind (Лаб. 6)</a>
+  <small class="desktop" id="link"></small>
+</aside>
+<script src="vendor/qrcode.js"></script>
+<script>
+  const url = new URL(new URLSearchParams(location.search).get('url') || './', location.href).href;
+  const qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+  document.getElementById('link').textContent = url;
+  document.getElementById('photo').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.getElementById('photo').requestFullscreen?.().catch(() => {});
+  });
+</script>
+</body>
+</html>
